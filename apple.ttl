@@ -1,0 +1,26 @@
+@prefix ex: <http://example.org/snowwhite/apple/> .
+@prefix schema: <https://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:PoisonedApple_01 a schema:IndividualProduct ;
+    schema:name "왕비표 딥슬립 독사과" ;
+    ex:manufacturer ex:EvilQueen ;
+    
+    # 성분 분석 데이터 (Nutrition Facts)
+    ex:ingredient [
+        ex:name "순수 질투 추출물" ;
+        ex:percentage 50 
+    ] ;
+    ex:ingredient [
+        ex:name "마법 시럽" ;
+        ex:percentage 30 
+    ] ;
+    ex:ingredient [
+        ex:name "가사 상태 유도제" ;
+        ex:percentage 20 
+    ] ;
+
+    # 주의 사항 및 인터랙션
+    ex:warning "진실한 사랑의 입맞춤 시 효능이 즉시 사라짐" ;
+    ex:emergencyGuide "목에 걸릴 경우 즉시 하임리히법 시행 권장" ;
+    ex:hoverAnimation "Bite_Animation_Sequence" . # 마우스 오버 시 단계별 베어물기 시각화

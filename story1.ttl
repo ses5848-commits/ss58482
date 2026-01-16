@@ -1,0 +1,73 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+@prefix dbo: <http://dbpedia.org/ontology/> .
+@prefix ex: <http://example.org/snowwhite/> .
+
+### 인물 정의 (Characters) ###
+
+# 백설 공주
+ex:SnowWhite a schema:Person ;
+    schema:name "백설 공주" ;
+    schema:description "눈처럼 하얀 피부를 가진 공주" ;
+    ex:hasStepMother ex:EvilQueen ;
+    ex:friendsWith ex:SevenDwarfs ;
+    ex:status "잠든 상태" .
+
+# 왕비 (새엄마)
+ex:EvilQueen a schema:Person ;
+    schema:name "그림하일드 왕비" ;
+    schema:jobTitle "여왕", "마녀" ;
+    ex:owns ex:MagicMirror ;
+    ex:jealousOf ex:SnowWhite ;
+    ex:attemptsToKill ex:SnowWhite .
+
+# 일곱 난쟁이
+ex:SevenDwarfs a schema:Organization ;
+    schema:name "일곱 난쟁이" ;
+    schema:homeLocation ex:CottageInForest ;
+    ex:protects ex:SnowWhite .
+
+# 왕자
+ex:Prince a schema:Person ;
+    schema:name "이웃 나라 왕자" ;
+    ex:loves ex:SnowWhite ;
+    ex:awakens ex:SnowWhite .
+
+### 주요 아이템 및 장소 (Items & Locations) ###
+
+# 마법의 거울
+ex:MagicMirror a schema:IndividualProduct ;
+    schema:name "마법의 거울" ;
+    ex:says "세상에서 누가 가장 예쁜지는 백설 공주입니다." .
+
+# 독사과
+ex:PoisonedApple a schema:IndividualProduct ;
+    schema:name "독사과" ;
+    ex:createdBy ex:EvilQueen ;
+    ex:causes ex:SleepingDeath .
+
+# 숲속 오두막
+ex:CottageInForest a schema:Place ;
+    schema:name "난쟁이들의 오두막" .
+
+### 사건의 흐름 (Event Logic) ###
+
+# 갈등 관계
+ex:Conflict_01 a ex:Event ;
+    ex:subject ex:EvilQueen ;
+    ex:predicate "질투" ;
+    ex:object ex:SnowWhite .
+
+# 독살 시도
+ex:AttemptedMurder a ex:Event ;
+    ex:actor ex:EvilQueen ;
+    ex:instrument ex:PoisonedApple ;
+    ex:target ex:SnowWhite ;
+    ex:result "가사 상태" .
+
+# 해피엔딩
+ex:HappyEnding a ex:Event ;
+    ex:actor ex:Prince ;
+    ex:action "진실한 사랑의 입맞춤" ;
+    ex:rescues ex:SnowWhite .

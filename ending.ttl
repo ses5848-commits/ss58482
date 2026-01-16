@@ -1,0 +1,26 @@
+@prefix ex: <http://example.org/snowwhite/story/> .
+@prefix schema: <https://schema.org/> .
+
+# 시나리오 노드 01: 왕비의 제안
+ex:Scenario_AppleOffer a ex:DecisionPoint ;
+    ex:situation "왕비가 독사과를 건넸다." ;
+    ex:choice [
+        ex:option "맛있게 받아 먹는다" ;
+        ex:leadsTo ex:Ending_ClassicSleep ;
+        ex:statusChange "Deep Sleep"
+    ] ;
+    ex:choice [
+        ex:option "다이어트 중이라며 거절한다" ;
+        ex:leadsTo ex:Ending_HealthyLife ;
+        ex:statusChange "Healthy & Active"
+    ] .
+
+# 엔딩 1: 클래식 엔딩
+ex:Ending_ClassicSleep a ex:Ending ;
+    ex:title "잠자는 숲속의 공주 아님 주의" ;
+    ex:description "결국 독사과를 먹고 왕자님을 기다립니다." .
+
+# 엔딩 2: 현대적 엔딩 (IF 시나리오)
+ex:Ending_HealthyLife a ex:Ending ;
+    ex:title "건강이 최고 공주" ;
+    ex:description "사과를 거절하고 난쟁이들과 함께 비건 샐러드를 먹으며 장수합니다." .

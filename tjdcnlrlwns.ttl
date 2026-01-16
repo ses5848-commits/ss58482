@@ -1,0 +1,60 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+@prefix schema: <https://schema.org/> .
+@prefix msc: <http://example.org/middle-school-science/> .
+
+### 1. 성취기준 정의 (Achievement Standards) ###
+
+# [9과03-01] 온도와 열평형
+msc:Standard_9-03-01 a msc:AchievementStandard ;
+    dc:identifier "9과03-01" ;
+    rdfs:label "온도와 열평형" ;
+    schema:description "온도와 열평형 과정을 물질을 구성하는 입자들의 배치나 움직임 등으로 설명할 수 있다.";
+    msc:belongsTo msc:Unit_Heat_and_Energy ;
+    msc:suggestedResource msc:Sim_HeatTransfer_01 .
+
+# [9과04-01] 입자 운동(확산 및 증발)
+msc:Standard_9-04-01 a msc:AchievementStandard ;
+    dc:identifier "9과04-01" ;
+    rdfs:label "입자 운동(확산 및 증발)" ;
+    schema:description "확산 및 증발 현상을 관찰하여 물질을 구성하는 입자가 운동하고 있음을 추론할 수 있다."[cite: 4];
+    msc:belongsTo msc:Unit_Particles ;
+    msc:suggestedResource msc:Video_Diffusion_Exp .
+
+# [9과05-02] 여러 가지 힘
+msc:Standard_9-05-02 a msc:AchievementStandard ;
+    dc:identifier "9과05-02" ;
+    rdfs:label "여러 가지 힘" ;
+    schema:description "중력, 탄성력, 마찰력, 부력을 이해하고, 각 힘의 특징을 크기와 방향으로 설명할 수 있다."[cite: 9];
+    msc:belongsTo msc:Unit_Force_and_Motion .
+
+# [9과07-01] 태양계 구성
+msc:Standard_9-07-01 a msc:AchievementStandard ;
+    dc:identifier "9과07-01" ;
+    rdfs:label "태양계 구성" ;
+    schema:description "태양계를 구성하는 천체의 특징을 알고, 행성을 목성형 행성과 지구형 행성으로 구분할 수 있다."[cite: 15];
+    msc:belongsTo msc:Unit_Solar_System .
+
+### 2. 수업 참고 자료 정의 (Instructional Resources) ###
+
+# 가상 실험 시뮬레이션 예시
+msc:Sim_HeatTransfer_01 a schema:CreativeWork ;
+    schema:name "분자 운동과 열평형 가상 실험" ;
+    schema:learningResourceType "Simulation" ;
+    schema:url "http://example.edu/sim/heat" ;
+    dc:format "HTML5" .
+
+# 실험 영상 예시
+msc:Video_Diffusion_Exp a schema:VideoObject ;
+    schema:name "암모니아 기체 확산 속도 측정 실험" ;
+    schema:learningResourceType "Video" ;
+    schema:duration "PT5M30S" .
+
+### 3. 대단원 분류 (Units) ###
+
+msc:Unit_Heat_and_Energy a msc:ScienceUnit ; rdfs:label "열과 에너지" .
+msc:Unit_Particles a msc:ScienceUnit ; rdfs:label "기체의 성질 및 상태 변화" .
+msc:Unit_Force_and_Motion a msc:ScienceUnit ; rdfs:label "여러 가지 힘" .
+msc:Unit_Solar_System a msc:ScienceUnit ; rdfs:label "태양계" .

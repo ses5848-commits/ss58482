@@ -1,0 +1,62 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex: <http://example.org/snowwhite/chatbot/> .
+
+### 1. 마법의 거울 챗봇 본체 정의 ###
+ex:MagicMirrorChatbot a schema:SoftwareApplication ;
+    schema:name "팩트체크 마법의 거울" ;
+    schema:applicationCategory "Interactive Chatbot" ;
+    ex:coreLogic "Truth-Only Policy" ;  # 오직 진실만을 말하는 로직
+    ex:connectedAPI "Instagram Graph API", "Google Trends API" ; # 실시간 트렌드 분석
+    ex:currentMood "Witty" ; # 현재 답변 스타일 (위트 있음)
+    ex:status "Ready to Answer" .
+
+### 2. 미모 비교 알고리즘 및 진실 데이터 (Fact-Check Data) ###
+ex:BeautyComparisonMetric a schema:Dataset ;
+    # 백설 공주의 고정 미모 수치 (Standard)
+    ex:standardEntity ex:SnowWhite ;
+    ex:snowWhiteBeautyScore "100"^^xsd:integer ;
+    
+    # 미모 측정 기준 요소들
+    ex:evaluationCriteria "피부 투명도", "트렌드 지수", "필터 적합성", "팔로워 반응" ;
+    
+    # 거울의 '진실' 속성
+    ex:mirrorTruthValue "세상에서 가장 아름다운 이는 여전히 백설 공주입니다. 하지만 당신의 필터 감각도 만만치 않군요!" .
+
+### 3. 사용자 인터랙션 및 시각화 요소 ###
+ex:UserInteraction_01 a ex:ChatSession ;
+    ex:hasUser ex:CurrentUser ;
+    ex:queryText "거울아 거울아, 지금 누가 제일 예쁘니?" ;
+    
+    # 시각화 도표에 쓰일 가상 데이터 연결
+    ex:visualizeData [
+        ex:chartType "Radar Chart" ; # 방사형 차트
+        ex:compareSource "Current User Profile Photo" ;
+        ex:compareTarget "Snow White Classic Image" ;
+        ex:dataPoint [ 
+            ex:label "현대적 힙함(Hipness)" ; 
+            ex:userScore 95 ; 
+            ex:snowWhiteScore 40 
+        ] ;
+        ex:dataPoint [ 
+            ex:label "고전적 우아함(Elegance)" ; 
+            ex:userScore 70 ; 
+            ex:snowWhiteScore 100 
+        ]
+    ] .
+
+### 4. 거울의 위트 있는 답변 라이브러리 (Response Collection) ###
+ex:MirrorResponseLib a rdf:Bag ;
+    rdf:_1 "인스타그램 해시태그 분석 결과, 당신은 '우리 동네'에서만큼은 백설 공주급입니다!" ;
+    rdf:_2 "필터가 열일 중이군요! 하지만 거울은 필터 뒤의 진실을 알고 있습니다." ;
+    rdf:_3 "백설 공주는 현재 사과 먹고 자는 중이라, 지금 이 순간은 당신이 1위입니다!" ;
+    rdf:_4 "구글 트렌드 검색량으로는 당신이 백설 공주를 압도하고 있어요!" .
+
+### 5. 인물 개체 연결 ###
+ex:SnowWhite a schema:Person ;
+    schema:name "백설 공주" .
+
+ex:CurrentUser a schema:Person ;
+    schema:name "웹사이트 방문자" ;
+    ex:currentSocialTrendScore 88 .

@@ -1,0 +1,21 @@
+﻿@prefix ex: <http://example.org/snowwhite/stay/> .
+@prefix schema: <https://schema.org/> .
+
+ex:CottageInForest a schema:LodgingBusiness ;
+    schema:name "일곱 난쟁이의 숲속 힐링 오두막" ;
+    schema:description "작지만 아늑한, 숲속 깊은 곳의 비밀 기지" ;
+    schema:numberOfRooms 1 ;
+    ex:bedCount 7 ;
+    ex:bedWarning "침대 길이 120cm 미만, 장신 투숙객 주의" ;
+    
+    # 숙소 특징 (Amenities)
+    ex:amenity "숲속 다이아몬드 광산 뷰", "무료 다이아몬드 조식(관상용)", "사과 배달 금지 구역" ;
+    ex:hostPolicy "피부가 눈처럼 하얀 투숙객 선호" ;
+
+    # 백설공주의 실제 후기 (Review)
+    schema:review [
+        a schema:Review ;
+        schema:author "백설 공주" ;
+        schema:reviewRating 5 ;
+        schema:reviewBody "집주인분들이 성격은 제각각이지만 정말 친절해요. 침대가 조금 작긴 하지만 아늑함은 최고입니다!"
+    ] .

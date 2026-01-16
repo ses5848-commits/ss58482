@@ -1,0 +1,65 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex: <http://example.org/snowwhite/mbti/> .
+
+### 1. MBTI 테스트 시스템 정의 ###
+ex:DwarfMbtiTest a schema:SoftwareApplication ;
+    schema:name "난쟁이 성격 테스트: 나는 누구일까?" ;
+    ex:testCategory "Psychological Analysis" ;
+    ex:numberOfTypes "7"^^xsd:integer ;
+    ex:visualStyle "Cute Pixel Art" .
+
+### 2. 난쟁이별 성격, MBTI, 업무 및 처방전 데이터 ###
+
+# 심술이 (Grumpy) - ISTP
+ex:Grumpy a ex:Dwarf ;
+    schema:name "심술이" ;
+    ex:mbtiType "ISTP" ;
+    ex:personalityTrait "비판적임", "츤데레", "현실주의자" ;
+    ex:cottageJob "장비 점검 및 보안 관리" ;
+    ex:gameElement "미니게임: 고장난 곡괭이 고치기" ;
+    ex:prescription "당신은 오늘 '심술이' 유형입니다. 주변 모든 게 거슬릴 수 있으니 칼퇴근 후 혼자만의 시간을 가지세요." .
+
+# 행복이 (Happy) - ENFP
+ex:Happy a ex:Dwarf ;
+    schema:name "행복이" ;
+    ex:mbtiType "ENFP" ;
+    ex:personalityTrait "낙천적임", "사교적임", "에너지 넘침" ;
+    ex:cottageJob "오두막 파티 기획 및 요리" ;
+    ex:gameElement "미니게임: 리듬에 맞춰 파이 굽기" ;
+    ex:prescription "당신은 오늘 '행복이' 유형입니다. 넘치는 에너지를 주체할 수 없으니 오늘 회식이나 모임의 주인공이 되어보세요!" .
+
+# 졸음이 (Sleepy) - ISFP
+ex:Sleepy a ex:Dwarf ;
+    schema:name "졸음이" ;
+    ex:mbtiType "ISFP" ;
+    ex:personalityTrait "느긋함", "예술가적 기질", "조용함" ;
+    ex:cottageJob "침구 정리 및 낮잠 장소 발굴" ;
+    ex:gameElement "미니게임: 떨어지는 베개 받기" ;
+    ex:prescription "당신은 오늘 '졸음이' 유형입니다. 영혼이 가출하기 직전이니 점심시간에 15분이라도 '딥슬립'이 필요합니다." .
+
+# 박사 (Doc) - ESTJ
+ex:Doc a ex:Dwarf ;
+    schema:name "박사" ;
+    ex:mbtiType "ESTJ" ;
+    ex:personalityTrait "리더십", "체계적임", "가끔 단어 실수" ;
+    ex:cottageJob "광산 작업 스케줄 관리 및 가계부 작성" ;
+    ex:gameElement "미니게임: 보석 색깔별로 분류하기" ;
+    ex:prescription "당신은 오늘 '박사' 유형입니다. 완벽주의 때문에 피곤할 수 있으니 오늘 하루는 '그럴 수도 있지'라는 말을 주문처럼 외우세요." .
+
+# 부끄럼이 (Bashful) - INFP
+ex:Bashful a ex:Dwarf ;
+    schema:name "부끄럼이" ;
+    ex:mbtiType "INFP" ;
+    ex:personalityTrait "수줍음", "섬세함", "감수성 풍부" ;
+    ex:cottageJob "백설 공주를 위한 꽃꽂이 및 정원 가꾸기" ;
+    ex:gameElement "미니게임: 숨어서 꽃 키우기" ;
+    ex:prescription "당신은 오늘 '부끄럼이' 유형입니다. 발표나 주목받는 자리는 피하고, 좋아하는 음악을 들으며 감성을 충전하세요." .
+
+### 3. 사용자 테스트 결과 연결 예시 ###
+ex:TestResult_User01 a ex:UserResult ;
+    ex:testedUser "홍길동" ;
+    ex:matchedDwarf ex:Grumpy ;  # 심술이와 매칭됨
+    ex:compatibilityWith ex:Happy ; # 행복이 유형과 상성이 좋음
+    ex:timestamp "2024-05-21T14:30:00Z"^^xsd:dateTime .

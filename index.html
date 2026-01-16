@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>김홍진의 백설 공주 이야기</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Vis.js -->
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #FF6F61;
+            /* Pastel Red */
+            --secondary-color: #A0E7E5;
+            /* Pastel Green */
+            --accent-color: #FBE7C6;
+            /* Pastel Lime */
+            --text-color: #4A4A4A;
+            --bg-color: #FFDAC1;
+            /* Pastel Orange/Peach */
+            --chat-bg: rgba(255, 255, 255, 0.85);
+            --user-msg: #FFA500;
+            --bot-msg: #E0F7FA;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: url('snow_white_bg.png') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+            backdrop-filter: brightness(0.9);
+            overflow: hidden;
+            /* Prevent scrolling */
+        }
+
+        h1 {
+            font-family: 'Gaegu', cursive;
+            color: #fff;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0px #FF6F61, 6px 6px 0px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1300px;
+            /* height: 85vh; Removed fixed height */
+            flex: 1;
+            /* Fill remaining space */
+            min-height: 0;
+            /* Required for flex scrolling */
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 25px;
+            border-radius: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        #mynetwork {
+            flex: 2;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            border: 5px dashed var(--primary-color);
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--chat-bg);
+            border-radius: 30px;
+            border: none;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            text-align: center;
+            font-family: 'Gaegu', cursive;
+            font-size: 1.5rem;
+            color: #555;
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 1rem;
+            line-height: 1.4;
+            position: relative;
+            animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0) rotate(-10deg);
+                opacity: 0;
+            }
+
+            80% {
+                transform: scale(1.1) rotate(5deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .bot-message {
+            background: linear-gradient(135deg, #E0F7FA 0%, #E3F2FD 100%);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            color: #333;
+            border: 2px solid #B3E5FC;
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #FF9AA2 0%, #FFB7B2 100%);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+            color: #fff;
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-area {
+            padding: 15px;
+            background: #f9f9f9;
+            display: flex;
+            gap: 10px;
+            border-top: 2px solid #eee;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            font-family: 'Noto Sans KR', sans-serif;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-family: 'Gaegu', cursive;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            #mynetwork {
+                height: 400px;
+            }
+
+            .chat-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🍎 김홍진의 백설 공주 이야기 🏰</h1>
+
+    <div class="container">
+        <div id="mynetwork"></div>
+        <div class="chat-container">
+            <div class="chat-header">
+                궁금한 걸 물어봐! 🧙‍♀️
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    안녕! 나는 백설공주 이야기 로봇이야.<br>
+                    왼쪽 그림을 보고 궁금한 게 있으면 물어봐! 😊<br>
+                    예: "백설공주는 누구랑 친구야?", "왕비는 뭘 가지고 있어?"
+                </div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="질문을 입력해봐~" onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()">보내기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data derived from story1.ttl
+        // ex:SnowWhite a schema:Person ...
+        const nodes = new vis.DataSet([
+            { id: 'SnowWhite', label: '백설 공주', shape: 'circularImage', image: 'snow_white_face.png', group: 'person', title: '눈처럼 하얀 피부를 가진 공주', size: 100 },
+            { id: 'EvilQueen', label: '그림하일드 왕비', shape: 'circularImage', image: 'evil_queen_face.png', group: 'villain', title: '마녀, 여왕', size: 80 },
+            { id: 'SevenDwarfs', label: '일곱 난쟁이', shape: 'circularImage', image: 'cute_dwarf_face.png', group: 'group', title: '숲속 오두막에 살아요', size: 70 },
+            { id: 'Prince', label: '왕자님', shape: 'circularImage', image: 'prince_face.png', group: 'person', title: '이웃 나라 왕자', size: 80 },
+            { id: 'MagicMirror', label: '🪞', group: 'item', title: '진실을 말하는 거울', size: 60, shape: 'circle' },
+            { id: 'PoisonedApple', label: '🍎', group: 'item', title: '먹으면 잠들어요', size: 60, shape: 'circle' },
+            { id: 'CottageInForest', label: '🏡', group: 'place', title: '난쟁이들의 집', size: 60, shape: 'circle' }
+        ]);
+
+        const edges = new vis.DataSet([
+            { from: 'SnowWhite', to: 'EvilQueen', label: '새엄마', arrows: 'to' },
+            { from: 'SnowWhite', to: 'SevenDwarfs', label: '친구', arrows: 'to' },
+            { from: 'EvilQueen', to: 'MagicMirror', label: '소유', arrows: 'to' },
+            { from: 'EvilQueen', to: 'SnowWhite', label: '질투/살해시도', arrows: 'to', color: { color: 'red' } },
+            { from: 'SevenDwarfs', to: 'CottageInForest', label: '집', arrows: 'to' },
+            { from: 'SevenDwarfs', to: 'SnowWhite', label: '보호', arrows: 'to' },
+            { from: 'Prince', to: 'SnowWhite', label: '사랑/키스', arrows: 'to' },
+            { from: 'PoisonedApple', to: 'EvilQueen', label: '만듦', arrows: 'from' },
+            { from: 'PoisonedApple', to: 'SnowWhite', label: '독살', arrows: 'to', dashes: true }
+        ]);
+
+        // Create a network
+        const container = document.getElementById('mynetwork');
+        const data = { nodes: nodes, edges: edges };
+        const options = {
+            nodes: {
+                shape: 'dot',
+                // size defined by importance in nodes dataset
+                font: {
+                    size: 24,
+                    face: 'Gaegu',
+                    color: '#000'
+                },
+                borderWidth: 3
+            },
+            groups: {
+                person: {
+                    shape: 'circle',
+                    color: { background: '#FF9AA2', border: '#FF6F61' }
+                },
+                villain: {
+                    shape: 'circle',
+                    color: { background: '#C7CEEA', border: '#5E60CE' }
+                },
+                group: {
+                    shape: 'circularImage',
+                    color: { background: '#B5EAD7', border: '#2D6A4F' }
+                },
+                item: {
+                    shape: 'circle',
+                    color: { background: '#FFDAC1', border: '#E09F3E' },
+                    font: { size: 30 } // 이모지 크기를 위해 약간 키움
+                },
+                place: {
+                    shape: 'circle',
+                    color: { background: '#E2F0CB', border: '#8CB369' },
+                    font: { size: 30 }
+                }
+            },
+            edges: {
+                width: 4,
+                font: {
+                    size: 20,
+                    align: 'middle',
+                    face: 'Noto Sans KR'
+                }
+            },
+            physics: {
+                enabled: true,
+                barnesHut: {
+                    gravitationalConstant: -2000,
+                    centralGravity: 0.3,
+                    springLength: 95,
+                    damping: 0.09
+                }
+            },
+            interaction: {
+                hover: true,
+                tooltipDelay: 200
+            }
+        };
+
+        const network = new vis.Network(container, data, options);
+
+        // Center on Snow White after drawing
+        network.once("afterDrawing", function () {
+            network.focus("SnowWhite", {
+                scale: 1.0,
+                offset: { x: 0, y: 0 },
+                locked: false,
+                animation: {
+                    duration: 1000,
+                    easingFunction: "easeInOutQuad"
+                }
+            });
+        });
+
+        // Chatbot Logic
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const inputField = document.getElementById('userInput');
+            const message = inputField.value.trim();
+            if (message === "") return;
+
+            addMessage(message, 'user');
+            inputField.value = "";
+
+            // Simple Delay to simulate thinking
+            setTimeout(() => {
+                const response = getBotResponse(message);
+                addMessage(response, 'bot');
+
+                // 빵빵 터지는 효과 (이모지와 함께 폭죽)
+                triggerConfetti();
+            }, 500);
+        }
+
+        function triggerConfetti() {
+            var duration = 2 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var randomInRange = function (min, max) {
+                return Math.random() * (max - min) + min;
+            };
+
+            var interval = setInterval(function () {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+
+                // since particles fall down, start a bit higher than random
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message');
+            msgDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+            msgDiv.innerHTML = text;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getBotResponse(input) {
+            const lowerInput = input.toLowerCase().replace(/\s+/g, ''); // Remove spaces for better matching
+
+            // 0. Greetings & Mood (New)
+            if (lowerInput.includes("안녕") || lowerInput.includes("반가")) {
+                network.fit({ animation: true });
+                return "안녕! 반가워~ 👋 나는 <strong>백설공주 이야기 척척박사</strong>야!<br>궁금한 게 있으면 뭐든 물어봐! 내가 다 알려줄게! ✨";
+            }
+            if (lowerInput.includes("고마") || lowerInput.includes("감사")) {
+                return "천만에! 또 궁금한 게 있으면 언제든 물어봐! 😉";
+            }
+            if (lowerInput.includes("바보") || lowerInput.includes("멍청")) {
+                return "힝... 너무해 😢 나는 열심히 공부하고 있다구!";
+            }
+
+            // 1. Why Snow White lived with Dwarfs
+            if ((lowerInput.includes("왜") || lowerInput.includes("이유")) && (lowerInput.includes("난장이") || lowerInput.includes("난쟁이")) && lowerInput.includes("살")) {
+                focusOnStory(['SnowWhite', 'EvilQueen', 'SevenDwarfs', 'CottageInForest']);
+                return "😮 정말 똑똑한 질문이야! 이야기가 이렇게 이어져!<br><br>1. <strong>왕비(🦹‍♀️)</strong>가 거울에게 물어봤는데 백설공주가 더 예쁘다는 말에 <strong>질투</strong>가 폭발했어! 🔥<br>2. 위험에 빠진 공주는 숲으로 도망쳤지. 🏃‍♀️<br>3. 다행히 착한 <strong>일곱 난쟁이(🧙‍♂️)</strong>를 만나 <strong>오두막(🏡)</strong>에서 함께 지내게 된 거야! 🎉";
+            }
+
+            // 2. Questions about Evil Queen
+            if (lowerInput.includes("왕비") || lowerInput.includes("새엄마")) {
+                if (lowerInput.includes("누구") || lowerInput.includes("뭐")) {
+                    focusOnStory(['EvilQueen', 'MagicMirror', 'SnowWhite']);
+                    return "😱 저기 보라색 옷을 입은 <strong>왕비(🦹‍♀️)</strong>가 보이지? 백설공주의 새엄마이자 무서운 마녀야!!<br>매일 거울에게 <strong>'거울아 거울아, 누가 제일 예쁘니?'</strong>라고 물어보는 게 취미지.";
+                }
+                if (lowerInput.includes("왜") && (lowerInput.includes("질투") || lowerInput.includes("화"))) {
+                    focusOnStory(['EvilQueen', 'MagicMirror', 'SnowWhite']);
+                    return "😡 <strong>마법의 거울(🪞)</strong>이 눈치 없이 <strong>'백설공주(👸)가 세상에서 제일 예쁩니다'</strong>라고 말했거든!<br>자기가 제일 예뻐야 하는데 말이야! 그래서 엄청 화가 났어! 쾅쾅! 💢";
+                }
+                focusOnStory(['EvilQueen', 'PoisonedApple', 'MagicMirror']);
+                return "😨 조심해! 왕비는 마법도 부릴 줄 알고, 무시무시한 <strong>독사과(🍎)</strong>도 만들었어! 정말 위험한 사람이야!";
+            }
+
+            // 3. Questions about Snow White
+            if (lowerInput.includes("백설공주")) {
+                if (lowerInput.includes("친구")) {
+                    focusOnStory(['SnowWhite', 'SevenDwarfs', 'CottageInForest']);
+                    return "짜잔~! 👸 백설공주의 베스트 프렌드는 바로 <strong>일곱 난쟁이(🧙‍♂️)</strong>들이야!<br>숲속 오두막에서 청소도 하고 맛있는 요리도 해먹으며 즐겁게 지냈어! 🎵";
+                }
+                if (lowerInput.includes("누구")) {
+                    focusOnStory(['SnowWhite']);
+                    return "✨ 반짝반짝! 눈처럼 하얀 피부, 앵두 같은 입술! <strong>백설공주(👸)</strong>님이야. 마음씨도 너무 착해서 동물 친구들도 좋아해!";
+                }
+                focusOnStory(['SnowWhite', 'SevenDwarfs', 'Prince']);
+                return "💕 백설공주는 <strong>난쟁이들(🧙‍♂️)</strong>의 보호를 받다가, <strong>왕자님(🤴)</strong>을 만나 진정한 사랑을 찾게 돼! 💖";
+            }
+
+            // 4. Questions about Dwarfs
+            if (lowerInput.includes("난장이") || lowerInput.includes("난쟁이")) {
+                focusOnStory(['SevenDwarfs', 'CottageInForest', 'SnowWhite']);
+                return "<strong>일곱 난쟁이(🧙‍♂️)</strong>들은 광산에서 보석을 캐는 일을 해! 💎<br>퇴근하면 <strong>숲속 오두막(🏡)</strong>에서 쉬는데, 백설공주가 오고 나서는 매일매일이 파티였지! 🥳";
+            }
+
+            // 5. Questions about Prince & Ending (Enriched)
+            if (lowerInput.includes("왕자") || lowerInput.includes("결말") || lowerInput.includes("끝") || lowerInput.includes("결혼")) {
+                focusOnStory(['Prince', 'SnowWhite']);
+                return "🤴 <strong>왕자님</strong>은 백설공주를 처음 본 순간 사랑에 빠졌어! 😍<br>독사과를 먹고 잠든 공주에게 <strong>진실한 사랑의 키스</strong>를 해서 깨워주셨지! 💋<br>둘은 결혼해서 오래오래 행복하게 살았답니다~ 해피엔딩! 👏👏👏";
+            }
+
+            // 6. Questions about Mirror
+            if (lowerInput.includes("거울")) {
+                focusOnStory(['MagicMirror', 'EvilQueen']);
+                return "🔮 <strong>마법의 거울(🪞)</strong>은 거짓말을 절대 못 해.<br>왕비가 무서워도 <strong>'백설공주가 제일 예쁩니다'</strong>라고 솔직하게 말해버렸지 뭐야~ ㅋㅋ";
+            }
+
+            // 7. Questions about Apple
+            if (lowerInput.includes("사과") || lowerInput.includes("독")) {
+                focusOnStory(['PoisonedApple', 'EvilQueen', 'SnowWhite']);
+                return "으악! 저 빨간 <strong>독사과(🍎)</strong> 좀 봐! 💀<br>왕비가 할머니로 변장해서 백설공주에게 먹였어.<br>한 입만 먹어도 영원히 잠들게 되는 무서운 사과야! 절대 먹으면 안 돼! 🙅‍♀️";
+            }
+
+            // 8. Location Questions (New)
+            if (lowerInput.includes("집") || lowerInput.includes("어디") || lowerInput.includes("숲")) {
+                focusOnStory(['CottageInForest', 'SevenDwarfs']);
+                return "여기는 <strong>숲속 오두막(🏡)</strong>이야! 나무가 울창한 숲 깊은 곳에 숨겨져 있지.<br>난쟁이들이 안전하게 지낼 수 있는 보금자리란다. 🌳";
+            }
+
+            // 9. General 'Why' fallback
+            if (lowerInput.includes("왜")) {
+                focusOnStory(['SnowWhite', 'EvilQueen', 'Prince', 'SevenDwarfs']);
+                return "음.. 전체 지도를 넓게 보면서 생각해볼까? 🤔<br>화살표들이 이야기의 힌트를 주고 있어! 왕비가 백설공주를 싫어하는 게 모든 사건의 시작이야!";
+            }
+
+            // Default: Random Suggestion
+            network.fit({ animation: true });
+
+            const suggestions = [
+                "백설공주는 누구랑 결혼해? 💍",
+                "독사과는 누가 만들었어? 🍎",
+                "난쟁이들은 어디 살아? 🏡"
+            ];
+            const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+
+            return "음, 그건 아직 내 마법 책에 없는 내용이야. 🤔<br>대신 이런 건 어때? <br><br>👉 <strong>\"" + randomSuggestion + "\"</strong>";
+        }
+
+        // Helper function to animate the graph
+        function focusOnStory(nodeIds) {
+            network.selectNodes(nodeIds);
+            network.fit({
+                nodes: nodeIds,
+                animation: {
+                    duration: 1000,
+                    easingFunction: 'easeInOutQuad'
+                }
+            });
+        }
+    </script>
+
+    <!-- Chart.js for Magic Mirror Feature -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Magic Mirror UI -->
+    <div id="mirrorModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeMirror()">&times;</span>
+            <h2>🪞 마법의 거울 미모 대결 🪞</h2>
+            <p id="mirrorText">거울아 거울아, 세상에서 누가 제일 예쁘니?</p>
+            <div class="chart-container">
+                <canvas id="beautyChart"></canvas>
+            </div>
+            <button onclick="analyzeBeauty()" class="action-btn">내 미모 측정하기 ✨</button>
+            <p id="mirrorResult"></p>
+        </div>
+    </div>
+
+    <style>
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.5s;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 30px;
+            border: 5px solid var(--primary-color);
+            border-radius: 30px;
+            width: 85%;
+            max-width: 600px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF0F5 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        .action-btn {
+            background: linear-gradient(45deg, #FF9AA2, #FFB7B2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-family: 'Gaegu', cursive;
+            font-size: 1.4rem;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(255, 107, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        #mirrorResult,
+        #mbtiResultText {
+            font-family: 'Gaegu', cursive;
+            font-size: 1.5rem;
+            color: #555;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        /* Floating Buttons */
+        .float-btn-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 999;
+        }
+
+        .float-btn {
+            background-color: #6A5ACD;
+            /* SlateBlue */
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 35px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .float-btn:nth-child(2) {
+            background-color: #FFB74D;
+        }
+
+        .float-btn:hover {
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        .tooltip {
+            position: absolute;
+            top: 20px;
+            right: 85px;
+            background: #333;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .float-btn:hover .tooltip {
+            opacity: 1;
+        }
+
+        /* MBTI Quiz Styles */
+        .quiz-option {
+            background: #f9f9f9;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+        }
+
+        .quiz-option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .correct {
+            background: #d4edda !important;
+            border-color: #c3e6cb !important;
+        }
+
+        /* Mini Game Styles */
+        #gameArea {
+            width: 100%;
+            height: 200px;
+            background: #333;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+            display: none;
+            cursor: pointer;
+        }
+
+        .gem {
+            position: absolute;
+            font-size: 30px;
+            animation: twinkle 1s infinite alternate;
+            user-select: none;
+        }
+
+        @keyframes twinkle {
+            from {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+    </style>
+
+    <div class="float-btn-container">
+        <button class="float-btn" onclick="openMirror()">
+            🪞
+            <span class="tooltip">마법의 거울</span>
+        </button>
+        <button class="float-btn" onclick="openMBTI()">
+            ⛏️
+            <span class="tooltip">난쟁이 MBTI</span>
+        </button>
+    </div>
+
+    <!-- MBTI Modal -->
+    <div id="mbtiModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeMBTI()">&times;</span>
+            <h2>⛏️ 나는 어떤 난쟁이일까? 💎</h2>
+
+            <div id="quizContainer">
+                <p id="questionText" style="font-size: 1.3rem;">질문 로딩중...</p>
+                <div id="optionsContainer"></div>
+            </div>
+
+            <div id="resultContainer" style="display:none;">
+                <h3 id="resultTitle" style="color:#FF6F61; font-size: 2rem;"></h3>
+                <p id="resultDesc" style="font-size: 1.2rem;"></p>
+                <div style="background:#FFF3E0; padding:15px; border-radius:15px; margin:15px 0;">
+                    <strong>💊 맞춤 처방전</strong><br>
+                    <span id="resultPrescription"></span>
+                </div>
+                <button onclick="startGame()" class="action-btn">💎 보석 캐기 미니게임 시작! 💎</button>
+            </div>
+
+            <div id="gameArea" onclick="mineGem(event)">
+                <div style="color:white; padding:10px;">클릭해서 보석을 캐세요! (<span id="score">0</span>개)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Magic Mirror Logic (Existing) ---
+        let myChart = null;
+
+        function openMirror() {
+            document.getElementById('mirrorModal').style.display = 'block';
+            resetChart();
+        }
+
+        function closeMirror() {
+            document.getElementById('mirrorModal').style.display = 'none';
+        }
+
+        function resetChart() {
+            const ctx = document.getElementById('beautyChart').getContext('2d');
+
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['나 (Me)', '백설공주', '왕비'],
+                    datasets: [{
+                        label: '미모 지수 (Beauty Score)',
+                        data: [0, 0, 0],
+                        backgroundColor: [
+                            'rgba(255, 159, 64, 0.6)',
+                            'rgba(255, 99, 132, 0.6)',
+                            'rgba(153, 102, 255, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            document.getElementById('mirrorResult').innerText = "";
+        }
+
+        function analyzeBeauty() {
+            if (!myChart) return;
+
+            // Simple random logic for fun
+            const myScore = Math.floor(Math.random() * 20) + 70; // 70 ~ 90
+            const snowWhiteScore = 100; // Always 100
+            const queenScore = Math.floor(Math.random() * 30) + 40; // 40 ~ 70
+
+            myChart.data.datasets[0].data = [myScore, snowWhiteScore, queenScore];
+            myChart.update();
+
+            let msg = "";
+            if (myScore >= 85) {
+                msg = "와우! 백설공주만큼은 아니지만 정말 아름다우시네요! ✨";
+            } else {
+                msg = "거울은 거짓말을 못해요... 백설공주가 짱이네요. 😂";
+            }
+            document.getElementById('mirrorResult').innerText = msg;
+        }
+
+        // --- Seven Dwarfs MBTI Logic ---
+        const questions = [
+            { q: "친구들이 파티를 열자고 해! 내 반응은?", a: [{ t: "신나! 내가 제일 먼저 가서 춤출래! 💃", type: "E" }, { t: "음.. 집에서 조용히 책 읽고 싶은데.. 📚", type: "I" }] },
+            { q: "광산에서 일을 하다가 실수를 했어. 어떻게 하지?", a: [{ t: "아하하! 실수할 수도 있지 뭐~ 다시 하자! 😂", type: "P" }, { t: "으악! 완벽하게 해야 하는데! (꼼꼼히 수정) 🧐", type: "J" }] },
+            { q: "백설공주가 사과를 먹으려고 해! 나는?", a: [{ t: "안돼! 독이 있을지도 몰라! 논리적으로 분석! 🤔", type: "T" }, { t: "맛있겠다~ 같이 먹자! (감정 충실) 😋", type: "F" }] }
+        ];
+
+        let currentQ = 0;
+        let mbtiScore = { E: 0, I: 0, P: 0, J: 0, T: 0, F: 0 };
+
+        function openMBTI() {
+            document.getElementById('mbtiModal').style.display = 'block';
+            currentQ = 0;
+            mbtiScore = { E: 0, I: 0, P: 0, J: 0, T: 0, F: 0 };
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('resultContainer').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'none';
+            showQuestion();
+        }
+
+        function closeMBTI() {
+            document.getElementById('mbtiModal').style.display = 'none';
+        }
+
+        function showQuestion() {
+            if (currentQ >= questions.length) {
+                showResult();
+                return;
+            }
+            const q = questions[currentQ];
+            document.getElementById('questionText').innerText = `Q${currentQ + 1}. ${q.q}`;
+            const optsDiv = document.getElementById('optionsContainer');
+            optsDiv.innerHTML = "";
+
+            q.a.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = 'quiz-option';
+                btn.innerText = opt.t;
+                btn.onclick = () => {
+                    mbtiScore[opt.type]++;
+                    currentQ++;
+                    showQuestion();
+                };
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function showResult() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+
+            // Simple Logic mapping
+            let resultChar = "";
+            let desc = "";
+            let pres = "";
+
+            // E vs I
+            if (mbtiScore.E > mbtiScore.I) {
+                // Happy or Dopey (Extrovert)
+                if (mbtiScore.F > mbtiScore.T) {
+                    resultChar = "행복이 (Happy) 😄";
+                    desc = "당신은 긍정왕! 언제나 웃음이 넘치는 분위기 메이커군요!";
+                    pres = "너무 웃어서 배가 아플 수 있으니 배꼽 조심하세요!";
+                } else {
+                    resultChar = "멍청이 (Dopey) 🤪";
+                    desc = "말보다는 행동! 순수하고 장난기 넘치는 귀염둥이!";
+                    pres = "가끔은 진지해져 보는 것도...? (아니야 그냥 놀자!)";
+                }
+            } else {
+                // Grumpy, Doc, Sleepy, Bashful (Introvert)
+                if (mbtiScore.J > mbtiScore.P) {
+                    if (mbtiScore.T > mbtiScore.F) {
+                        resultChar = "박사 (Doc) 🤓";
+                        desc = "리더십 있고 똑똑한 당신! 난쟁이들의 리더시군요.";
+                        pres = "너무 완벽하려 하지 말고 가끔은 멍때리기 추천!";
+                    } else {
+                        resultChar = "그럼피 (Grumpy) 😠";
+                        desc = "츤데레의 정석! 겉으론 투덜대도 속은 따뜻해요.";
+                        pres = "달콤한 사탕 하나 먹고 화를 푸세요~ 🍬";
+                    }
+                } else {
+                    if (mbtiScore.F > mbtiScore.T) {
+                        resultChar = "부끄럼 (Bashful) ☺️";
+                        desc = "수줍음이 많지만 마음은 누구보다 섬세해요.";
+                        pres = "용기 내서 큰 소리로 '안녕!' 외쳐보기 연습!";
+                    } else {
+                        resultChar = "잠꾸러기 (Sleepy) 😴";
+                        desc = "세상 만사 귀찮아~ 하지만 할 땐 하는 능력자!";
+                        pres = "하루 10시간 숙면 필수 처방!";
+                    }
+                }
+            }
+
+            document.getElementById('resultTitle').innerText = "당신은... " + resultChar;
+            document.getElementById('resultDesc').innerText = desc;
+            document.getElementById('resultPrescription').innerText = pres;
+            triggerConfetti();
+        }
+
+        // Mini Game
+        let score = 0;
+        let gameActive = false;
+
+        function startGame() {
+            if (gameActive) return;
+            gameActive = true;
+            score = 0;
+            document.getElementById('score').innerText = score;
+            document.getElementById('gameArea').style.display = 'block';
+
+            // Spawn Gems loop
+            const interval = setInterval(() => {
+                if (!gameActive) { clearInterval(interval); return; }
+                spawnGem();
+            }, 600);
+
+            // End game after 10 sec
+            setTimeout(() => {
+                gameActive = false;
+                alert(`게임 종료! 획득한 보석: ${score}개 💎\n당신은 진정한 광부입니다!`);
+                document.getElementById('gameArea').style.display = 'none';
+            }, 10000);
+        }
+
+        function spawnGem() {
+            const gem = document.createElement('div');
+            gem.innerText = ['💎', '💍', '🔶', '🔷'][Math.floor(Math.random() * 4)];
+            gem.className = 'gem';
+            gem.style.left = Math.random() * 90 + '%';
+            gem.style.top = Math.random() * 80 + '%';
+
+            gem.onclick = (e) => {
+                e.stopPropagation();
+                score++;
+                document.getElementById('score').innerText = score;
+                gem.remove();
+            };
+
+            document.getElementById('gameArea').appendChild(gem);
+
+            // Remove after 2 sec
+            setTimeout(() => { if (gem.parentNode) gem.remove(); }, 1500);
+        }
+
+        function mineGem(e) {
+            // Background click creates dust effect (optional)
+        }
+
+        // Modal Helper
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // --- 1. Apple Analysis Logic ---
+        let appleChart = null;
+        function openApple() {
+            document.getElementById('appleModal').style.display = 'block';
+
+            const ctx = document.getElementById('appleChart').getContext('2d');
+            if (appleChart) appleChart.destroy();
+
+            appleChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['질투 (Jealousy)', '마법 시럽', '어둠의 주문', '사과 과즙'],
+                    datasets: [{
+                        data: [50, 30, 15, 5],
+                        backgroundColor: ['#D32F2F', '#7B1FA2', '#212121', '#FFEB3B'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        title: { display: true, text: '성분 분석 결과' }
+                    }
+                }
+            });
+        }
+
+        function biteApple() {
+            // Simple animation sequence
+            setTimeout(() => { document.getElementById('bite1').style.opacity = 1; }, 200);
+            setTimeout(() => { document.getElementById('bite2').style.opacity = 1; }, 600);
+            setTimeout(() => { document.getElementById('bite3').style.opacity = 1; }, 1000);
+
+            // Reset after 2s
+            setTimeout(() => {
+                document.getElementById('bite1').style.opacity = 0;
+                document.getElementById('bite2').style.opacity = 0;
+                document.getElementById('bite3').style.opacity = 0;
+            }, 2500);
+        }
+
+        // --- 2. Airbnb Logic ---
+        function openAirbnb() {
+            document.getElementById('airbnbModal').style.display = 'block';
+        }
+
+        // --- 3. Story Logic ---
+        function openStory() {
+            document.getElementById('storyModal').style.display = 'block';
+            resetStory();
+        }
+
+        function resetStory() {
+            const content = document.getElementById('storyContent');
+            content.style.background = 'linear-gradient(180deg, #FFFFFF 0%, #FFF0F5 100%)'; // Original
+            document.getElementById('storyTitle').innerText = "🍎 운명의 선택";
+            document.getElementById('storyScene').innerHTML = `
+                <p>똑똑똑!</p>
+                <p>수상한 할머니가 찾아왔습니다.</p>
+                <p>"아가씨, 이 <strong>새빨간 사과</strong> 한 입 먹어볼래? 아주 달단다... 흐흐흐"</p>
+            `;
+            document.getElementById('storyButtons').innerHTML = `
+                <button onclick="chooseEnding('eat')" class="action-btn" style="background: linear-gradient(45deg, #ef5350, #e53935);">앙! 먹는다 😋</button>
+                <button onclick="chooseEnding('refuse')" class="action-btn" style="background: linear-gradient(45deg, #42A5F5, #2196F3);">거절한다 ✋</button>
+            `;
+        }
+
+        function chooseEnding(choice) {
+            const content = document.getElementById('storyContent');
+            const scene = document.getElementById('storyScene');
+            const btns = document.getElementById('storyButtons');
+
+            if (choice === 'eat') {
+                content.style.background = '#212121';
+                content.style.color = 'white';
+                document.getElementById('storyTitle').innerText = "💀 배드 엔딩: 깊은 잠";
+                scene.innerHTML = `
+                    <p>앗! 사과를 한 입 베어 물자마자 어지러움이 몰려옵니다..</p>
+                    <p>털썩... 백설공주는 깊은 잠에 빠져버렸어요.</p>
+                    <p>(이제 왕자님이 오시기만을 기다려야 해요...)</p>
+                `;
+                btns.innerHTML = `<button onclick="resetStory()" class="action-btn">다시 선택하기 ⏪</button>`;
+            } else {
+                content.style.background = '#FFF9C4'; // Light Yellow
+                content.style.color = '#333';
+                document.getElementById('storyTitle').innerText = "🎉 해피 엔딩: 건강한 삶";
+                scene.innerHTML = `
+                    <p>"죄송해요, 저 다이어트 중이라서요!"</p>
+                    <p>백설공주의 단호한 거절에 왕비는 당황하며 도망갔습니다.</p>
+                    <p>백설공주는 난쟁이들과 함께 오래오래 건강하게 살았답니다! 🍎❌</p>
+                `;
+                btns.innerHTML = `<button onclick="resetStory()" class="action-btn">다시 선택하기 ⏪</button>`;
+                triggerConfetti();
+            }
+        }
+    </script>
+
+    <!-- Floating Menu for New Features -->
+    <div class="float-btn-container">
+        <button class="float-btn" onclick="openMirror()">
+            🪞
+            <span class="tooltip">마법의 거울</span>
+        </button>
+        <button class="float-btn" onclick="openMBTI()">
+            ⛏️
+            <span class="tooltip">난쟁이 MBTI</span>
+        </button>
+        <button class="float-btn" onclick="openApple()" style="background-color: #FF5252;">
+            🍎
+            <span class="tooltip">독사과 분석</span>
+        </button>
+        <button class="float-btn" onclick="openAirbnb()" style="background-color: #66BB6A;">
+            🏡
+            <span class="tooltip">오두막 숙소</span>
+        </button>
+        <button class="float-btn" onclick="openStory()" style="background-color: #29B6F6;">
+            📖
+            <span class="tooltip">스토리 선택</span>
+        </button>
+    </div>
+
+    <!-- 1. Apple Analysis Modal -->
+    <div id="appleModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close-btn" onclick="closeModal('appleModal')">&times;</span>
+            <h2 style="font-family: 'Gaegu'; font-size: 2.5rem; color: #D32F2F;">💀 독사과 성분 분석표</h2>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; align-items: center;">
+                <!-- Animated Apple SVG -->
+                <div class="apple-container" onmouseover="biteApple()">
+                    <svg width="200" height="200" viewBox="0 0 100 100">
+                        <!-- Leaf -->
+                        <path d="M50 20 Q70 5 80 20 Q60 35 50 20 Z" fill="#4CAF50" />
+                        <!-- Stem -->
+                        <path d="M50 20 Q50 10 55 5" stroke="#795548" stroke-width="3" fill="none" />
+                        <!-- Apple Body -->
+                        <path id="appleBody"
+                            d="M30 30 Q10 30 10 55 Q10 85 35 90 Q50 95 65 90 Q90 85 90 55 Q90 30 70 30 Q50 40 30 30 Z"
+                            fill="#D32F2F" />
+                        <!-- Bitemarks (Initial hidden) -->
+                        <circle id="bite1" cx="85" cy="45" r="10" fill="white" style="opacity:0;" />
+                        <circle id="bite2" cx="80" cy="60" r="12" fill="white" style="opacity:0;" />
+                        <circle id="bite3" cx="88" cy="55" r="8" fill="white" style="opacity:0;" />
+                    </svg>
+                    <p style="font-family:'Gaegu'; margin-top:10px;">👇 마우스를 올려보세요!</p>
+                </div>
+
+                <!-- Ingredient Chart -->
+                <div style="width: 300px; height: 300px;">
+                    <canvas id="appleChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Cottage Airbnb Modal -->
+    <div id="airbnbModal" class="modal">
+        <div class="modal-content" style="max-width: 800px; text-align: left; padding: 0;">
+            <div style="position:relative;">
+                <!-- Using a placeholder pattern or color since I can't generate images -->
+                <div
+                    style="width:100%; height:200px; display:flex; align-items:center; justify-content:center; font-size:5rem;">
+                    🏡</div>
+                <span class="close-btn" onclick="closeModal('airbnbModal')"
+                    style="position:absolute; top:15px; right:20px; color:white; text-shadow: 0 0 5px black;">&times;</span>
+            </div>
+
+            <div style="padding: 30px;">
+                <h2 style="font-family: 'Noto Sans KR'; margin-top: 0;">🌲 숲속 힐링 오두막 (Tiny House)</h2>
+                <p style="color: gray;">호스트: <strong>일곱 난쟁이</strong>님 🧙‍♂️</p>
+
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+                <div style="display:flex; justify-content: space-around; text-align: center; margin-bottom: 20px;">
+                    <div>🛏️<br>침대 7개</div>
+                    <div>🌳<br>숲속 뷰</div>
+                    <div>💎<br>광산 체험</div>
+                    <div>🍳<br>조식 무료</div>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+                <h3 style="font-family: 'Gaegu';">🌟 후기 (4.98/5.0)</h3>
+                <div style="background: #fafafa; padding: 15px; border-radius: 10px; display: flex; gap: 10px;">
+                    <div style="font-size: 2rem;">👸</div>
+                    <div>
+                        <strong>백설공주</strong> <span style="color:gray; font-size:0.8rem;">2024년 12월</span><br>
+                        "너무 아늑하고 좋아요! 난쟁이 친구들이 매일 청소도 해주고, 특히 침대가 7개라서 골라 자는 재미가 있었어요. 숲속 공기도 맑고 동물 친구들도 놀러와요! 강력 추천!"
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Interactive Story Modal -->
+    <div id="storyModal" class="modal">
+        <div class="modal-content" id="storyContent" style="max-width: 600px; transition: background 0.5s;">
+            <span class="close-btn" onclick="closeModal('storyModal')">&times;</span>
+            <h2 id="storyTitle" style="font-family: 'Gaegu'; font-size: 2rem;">🍎 운명의 선택</h2>
+
+            <div id="storyScene" style="margin: 30px 0; font-size: 1.2rem; line-height: 1.6;">
+                <p>똑똑똑!</p>
+                <p>수상한 할머니가 찾아왔습니다.</p>
+                <p>"아가씨, 이 <strong>새빨간 사과</strong> 한 입 먹어볼래? 아주 달단다... 흐흐흐"</p>
+            </div>
+
+            <div id="storyButtons" style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="chooseEnding('eat')" class="action-btn"
+                    style="background: linear-gradient(45deg, #ef5350, #e53935);">앙! 먹는다 😋</button>
+                <button onclick="chooseEnding('refuse')" class="action-btn"
+                    style="background: linear-gradient(45deg, #42A5F5, #2196F3);">거절한다 ✋</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
